@@ -9,6 +9,8 @@ import {
   novawaLinkPagePath,
   novawaPendingLinkLifetimeMilliseconds,
 } from '../../../../shared/accounts/novawa-sign-in.ts'
+import { mobileAppRedirectUrl } from '../../../../shared/accounts/mobile-sign-in.ts'
+import { createMobileNovawaGrant } from '../../../domain/accounts/mobile-novawa-grants.ts'
 import {
   findUserLinkedToNovawa,
   linkNovawaIdentity,
@@ -40,17 +42,28 @@ export default defineEventHandler(async (event) => {
   const { user: currentUser, secure } = await getUserSession(event)
   const { novawaSignInFlow: signInFlow, ...remainingSecureData } = secure ?? {}
   await replaceUserSession(event, { user: currentUser, secure: remainingSecureData })
-  if (!signInFlow || !isStillValid(signInFlow.expiresAt, Date.now())) {
+  if (!signInFlow) {
     return sendRedirect(event, failedNovawaSignInDestination(false))
   }
-  if (getQuery(event).error !== undefined) {
-    return sendRedirect(event, failedNovawaSignInDestination(signInFlow.isSilent))
+  const failureDestination = signInFlow.mobileClient
+    ? mobileAppRedirectUrl(signInFlow.mobileClient.appState, { error: 'echec' })
+    : failedNovawaSignInDestination(signInFlow.isSilent)
+  if (!isStillValid(signInFlow.expiresAt, Date.now()) || getQuery(event).error !== undefined) {
+    return sendRedirect(event, failureDestination)
   }
   const signedInIdentity = await exchangeAuthorizationCode(event, signInFlow).catch(() => null)
   if (!signedInIdentity) {
-    return sendRedirect(event, failedNovawaSignInDestination(signInFlow.isSilent))
+    return sendRedirect(event, failureDestination)
   }
   const database = await useDatabase()
+  if (signInFlow.mobileClient) {
+    const grantCode = await createMobileNovawaGrant(database, {
+      novawaSub: signedInIdentity.claims.sub,
+      novawaDisplayName: typeof signedInIdentity.claims.name === 'string' ? signedInIdentity.claims.name : '',
+      codeChallenge: signInFlow.mobileClient.codeChallenge,
+    }, Date.now())
+    return sendRedirect(event, mobileAppRedirectUrl(signInFlow.mobileClient.appState, { code: grantCode }))
+  }
   const linkedUser = await findUserLinkedToNovawa(database, signedInIdentity.claims.sub)
   const outcome = decideNovawaCallbackOutcome(linkedUser?.id ?? null, currentUser?.id ?? null)
   if (outcome === 'sign-in-linked-user' && linkedUser) {

@@ -1,4 +1,6 @@
 const publicLoginPattern = /^\/api\/auth\/(login|logout|novawa\/link)$/
+const publicMobileSignInPattern = /^\/api\/auth\/mobile\/(login|logout|novawa\/exchange|novawa\/link|invitations\/[^/]+\/accept)$/
+const publicSignInOptionsPattern = /^\/api\/auth\/sign-in-options$/
 const publicPendingNovawaLinkPattern = /^\/api\/auth\/novawa\/pending$/
 const publicInvitationLookupPattern = /^\/api\/invitations\/[^/]+$/
 const publicInvitationAcceptancePattern = /^\/api\/invitations\/[^/]+\/accept$/
@@ -11,16 +13,19 @@ export default defineEventHandler(async (event) => {
   if (!pathname.startsWith('/api/')) {
     return
   }
-  const isPublicLogin = event.method === 'POST' && publicLoginPattern.test(pathname)
+  const isPublicLogin = event.method === 'POST' && (publicLoginPattern.test(pathname) || publicMobileSignInPattern.test(pathname))
+  const isPublicSignInOptions = event.method === 'GET' && publicSignInOptionsPattern.test(pathname)
   const isPublicPendingNovawaLink = event.method === 'GET' && publicPendingNovawaLinkPattern.test(pathname)
   const isPublicInvitationLookup = event.method === 'GET' && publicInvitationLookupPattern.test(pathname)
   const isPublicInvitationAcceptance = event.method === 'POST' && publicInvitationAcceptancePattern.test(pathname)
   const isLibraryOwnSessionAccess = ['GET', 'DELETE'].includes(event.method) && libraryOwnSessionPattern.test(pathname)
   const isPublicHealth = event.method === 'GET' && publicHealthPattern.test(pathname)
   const isEbayAccountDeletionNotice = ['GET', 'POST'].includes(event.method) && ebayAccountDeletionPattern.test(pathname)
-  if (isEbayAccountDeletionNotice || isPublicHealth || isPublicLogin || isPublicPendingNovawaLink || isPublicInvitationLookup || isPublicInvitationAcceptance || isLibraryOwnSessionAccess) {
+  if (isEbayAccountDeletionNotice || isPublicHealth || isPublicSignInOptions || isPublicLogin || isPublicPendingNovawaLink || isPublicInvitationLookup || isPublicInvitationAcceptance || isLibraryOwnSessionAccess) {
     return
   }
   await requireSessionUser(event)
-  await renewUserSessionWhenDue(event)
+  if (readMobileAccessToken(event) === null) {
+    await renewUserSessionWhenDue(event)
+  }
 })

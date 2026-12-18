@@ -16,6 +16,10 @@ declare module '#auth-utils' {
       returnPath: string
       isSilent: boolean
       expiresAt: number
+      mobileClient?: {
+        codeChallenge: string
+        appState: string
+      }
     }
     pendingNovawaLink?: {
       sub: string
