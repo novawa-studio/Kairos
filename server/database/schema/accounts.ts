@@ -25,3 +25,23 @@ export const novawaIdentities = pgTable('novawa_identities', {
   userId: uuid('user_id').notNull().unique().references(() => users.id, { onDelete: 'restrict' }),
   linkedAt: timestamp('linked_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const mobileAccessTokens = pgTable('mobile_access_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'restrict' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  deviceName: text('device_name').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+})
+
+export const mobileNovawaGrants = pgTable('mobile_novawa_grants', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  codeHash: text('code_hash').notNull().unique(),
+  codeChallenge: text('code_challenge').notNull(),
+  novawaSub: text('novawa_sub').notNull(),
+  novawaDisplayName: text('novawa_display_name').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

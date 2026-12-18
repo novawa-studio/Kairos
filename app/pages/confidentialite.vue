@@ -17,7 +17,10 @@
       Les photos prises pour reconnaître un produit sont analysées sur le serveur de Kairos et ne sont pas conservées ; seule une empreinte numérique de l’image peut être gardée pour reconnaître ce produit plus vite la fois suivante.
     </p>
     <p class="privacy-policy__paragraph">
-      Kairos n’utilise qu’un cookie, pour garder votre session ouverte, et aucun outil de mesure d’audience.
+      Sur le web, Kairos n’utilise qu’un cookie, pour garder votre session ouverte, et aucun outil de mesure d’audience.
+    </p>
+    <p class="privacy-policy__paragraph">
+      L’application Android garde à la place un jeton de connexion, chiffré sur votre téléphone, jusqu’à ce que vous vous déconnectiez. Elle n’utilise l’appareil photo qu’à votre demande, pour scanner un code-barres ou photographier un produit, et ne contient aucun outil de mesure d’audience.
     </p>
 
     <h2 class="privacy-policy__heading">
@@ -53,7 +56,7 @@
     </p>
 
     <p class="privacy-policy__updated">
-      Mise à jour le 23 novembre 2026.
+      Mise à jour le 18 décembre 2026.
     </p>
     <NuxtLink
       to="/connexion"

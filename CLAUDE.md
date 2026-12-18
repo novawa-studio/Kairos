@@ -29,6 +29,35 @@ npm run create-admin         # first administrator account
 
 CI runs typecheck and `npm test` on every pull request.
 
+## Android app (`mobile/`)
+
+Flutter app `fr.novawa.kairos`, Android only, OSDD layers (`lib/layers/technical`,
+`lib/layers/functional`), a native client of the same `/api` routes. It signs in
+with a bearer token instead of the session cookie: `POST /api/auth/mobile/login`,
+`/api/auth/mobile/invitations/:code/accept`, and Novawa through the server
+(`/auth/novawa/login?client=mobile&challenge=…&appState=…` in a Custom Tab, back
+to `fr.novawa.kairos://auth/novawa?code=…`, then `/api/auth/mobile/novawa/exchange`
+or `/link` with the PKCE verifier). Tokens and one-time Novawa grants are stored
+hashed (`mobile_access_tokens`, `mobile_novawa_grants`); `requireSessionUser`
+accepts either credential and never falls back to the cookie when a bearer is sent.
+
+```bash
+cd mobile
+flutter pub get
+flutter run                                   # against kairos.novawa.fr
+flutter run --dart-define=KAIROS_SERVER_URL=http://10.0.2.2:3000
+flutter analyze
+flutter test
+tool/build_release.sh                         # signed APK + AAB, needs android/key.properties
+```
+
+The signing key lives outside the repo (`~/.kairos-signing/`) and must never be
+replaced. `mobile.yml` runs analyze and tests on pull requests; on `main`, a new
+`version:` in `pubspec.yaml` (also the `defaultValue` in
+`lib/layers/technical/AppShell/app_version.dart`) builds the signed packages and
+publishes the `mobile-v<version>` release, once the `KEYSTORE_BASE64` and
+`KEYSTORE_PASSWORD` secrets are set.
+
 ## Novawa sign-in
 
 Enabled only when `NUXT_NOVAWA_ISSUER`, `NUXT_NOVAWA_CLIENT_ID` and
