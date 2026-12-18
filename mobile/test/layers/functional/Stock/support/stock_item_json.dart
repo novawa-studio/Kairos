@@ -1,0 +1,58 @@
+Map<String, Object?> stockItemJson({
+  String id = 'item-1',
+  String productId = 'product-1',
+  String productName = 'Coffret Dracaufeu',
+  String productCategory = 'pokemon-sealed',
+  String condition = 'sealed-new',
+  String status = 'in-stock',
+  int allocatedPurchaseCents = 4000,
+  String? locationId,
+  String? gradingCompany,
+  String? grade,
+  String? certificateNumber,
+  String purchaseId = 'purchase-1',
+  String purchasedOn = '2026-11-02',
+  String createdAt = '2026-11-02T10:00:00.000Z',
+  String? notes,
+  String? receivedOn,
+  String? purchaseTrackingReference,
+  int? purchaseStockItemCount,
+}) =>
+    {
+      'id': id,
+      'ownerId': 'member-id',
+      'productId': productId,
+      'purchaseId': purchaseId,
+      'condition': condition,
+      'gradingCompany': gradingCompany,
+      'grade': grade,
+      'certificateNumber': certificateNumber,
+      'allocatedPurchaseCents': allocatedPurchaseCents,
+      'locationId': locationId,
+      'status': status,
+      'notes': notes,
+      'receivedOn': receivedOn,
+      'createdAt': createdAt,
+      'productName': productName,
+      'productImageUrl': null,
+      'productCategory': productCategory,
+      'purchaseTrackingReference': purchaseTrackingReference,
+      'purchasedOn': purchasedOn,
+      'purchaseStockItemCount': ?purchaseStockItemCount,
+    };
+
+Map<String, Object?> valuedItemJson(String stockItemId, int? valueCents, {bool isApproximate = false, String? usedCondition}) => {
+      'stockItemId': stockItemId,
+      'valuation': {'valueCents': valueCents, 'approximate': isApproximate, 'usedCondition': usedCondition, 'perSource': const []},
+    };
+
+Map<String, Object?> stockValueJson(List<Map<String, Object?>> valuedItems) => {
+      'purchaseCostCents': 0,
+      'valuedPurchaseCostCents': 0,
+      'estimatedValueCents': 0,
+      'latentGainCents': 0,
+      'valuedItemCount': 0,
+      'approximateItemCount': 0,
+      'unvaluedItemCount': 0,
+      'items': valuedItems,
+    };
